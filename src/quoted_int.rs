@@ -143,6 +143,12 @@ pub mod quoted_u8 {
     define_mod!(u8);
 }
 
+pub mod quoted_u16 {
+    use super::*;
+
+    define_mod!(u16);
+}
+
 pub mod quoted_u32 {
     use super::*;
 
@@ -243,5 +249,30 @@ mod test {
     #[test]
     fn negative_i64_without_quotes() {
         serde_json::from_str::<WrappedI64>("-200").unwrap_err();
+    }
+
+    #[derive(Debug, PartialEq, Serialize, Deserialize)]
+    #[serde(transparent)]
+    struct WrappedU16(#[serde(with = "quoted_u16")] u16);
+
+    #[test]
+    fn u16_with_quotes() {
+        assert_eq!(
+            serde_json::from_str::<WrappedU16>("\"65535\"").unwrap().0,
+            u16::MAX
+        );
+        assert_eq!(
+            serde_json::to_string(&WrappedU16(u16::MAX)).unwrap(),
+            "\"65535\""
+        );
+    }
+
+    // Unlike i64, quotes are optional for unsigned types when deserializing.
+    #[test]
+    fn u16_without_quotes() {
+        assert_eq!(
+            serde_json::from_str::<WrappedU16>("65535").unwrap().0,
+            u16::MAX
+        );
     }
 }
