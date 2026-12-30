@@ -267,7 +267,6 @@ mod test {
         );
     }
 
-    // Unlike i64, quotes are optional for unsigned types when deserializing.
     #[test]
     fn u16_without_quotes() {
         assert_eq!(
